@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String   @id @default(cuid())
+  name           String
+  email          String   @unique
+  hashedPassword String
+  role           Role     @default(USER)
+  orders         Order[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Order {
+  id          String      @id @default(cuid())
+  number      String
+  title       String
+  description String
+  destination String
+  ownerId     String
+  owner       User        @relation(fields: [ownerId], references: [id])
+  parts       OrderPart[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([number])
+  @@index([ownerId])
+}
+
+model OrderPart {
+  id            String  @id @default(cuid())
+  orderId       String
+  order         Order   @relation(fields: [orderId], references: [id])
+  partName      String
+  qtyRequired   Int
+  qtyPrinting   Int     @default(0)
+  qtyDone       Int     @default(0)
+}
+
+enum Role {
+  USER
+  ADMIN
+}
